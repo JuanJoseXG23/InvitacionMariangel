@@ -1,8 +1,8 @@
-import { $, $$, fechaColombia, nombrePublico } from './util.js?v=20261128225313';
-import { AVATARES, IDS_AVATAR, svgPersonaje } from './avatares.js?v=20261128225313';
-import { guardarConfirmacion, borrarConfirmacion } from './data.js?v=20261128225313';
-import { campanitas } from './audio.js?v=20261128225313';
-import { confeti } from './confeti.js?v=20261128225313';
+import { $, $$, fechaColombia, nombrePublico } from './util.js?v=20261128225743';
+import { AVATARES, IDS_AVATAR, svgPersonaje } from './avatares.js?v=20261128225743';
+import { guardarConfirmacion, borrarConfirmacion } from './data.js?v=20261128225743';
+import { campanitas } from './audio.js?v=20261128225743';
+import { confeti } from './confeti.js?v=20261128225743';
 
 const LIM = { nombre: 60, mensaje: 280 };
 const q = (k) => $(`[data-rsvp="${k}"]`);

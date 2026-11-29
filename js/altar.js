@@ -1,4 +1,4 @@
-import { $, $$, reduceMovimiento } from './util.js?v=20261128225313';
+import { $, $$, reduceMovimiento } from './util.js?v=20261128225743';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, padre) => {
@@ -150,7 +150,11 @@ function mostrarSilueta() {
 
 let fotoActual = null;
 /** Muestra la foto (data URL de Firestore) o el respaldo assets/mariangel.webp, o la silueta. */
+// Foto anterior que quedó guardada desde el panel: se ignora para que salga la
+// nueva (assets/mariangel.webp). Cualquier foto que se suba después desde el panel sí manda.
+const FOTO_VIEJA = 'data:image/webp;base64,UklGRrAVAgBXRUJQVlA4WAoAAAAgAAAApAIA';
 export function ponerFoto(dataUrl) {
+  if (dataUrl && dataUrl.startsWith(FOTO_VIEJA)) dataUrl = '';
   const candidata = dataUrl || 'assets/mariangel.webp';
   if (candidata === fotoActual) return;
   fotoActual = candidata;
