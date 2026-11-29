@@ -1,6 +1,6 @@
 // Capa de datos: Firestore en producción, datos locales en modo demo (?demo=1).
-import { EVENTO_DEFECTO } from './defaults.js?v=20261128225743';
-import { firebaseConfig, firebaseListo, FIREBASE_SDK, APP_CHECK_SITE_KEY } from './firebase-config.js?v=20261128225743';
+import { EVENTO_DEFECTO, AJUSTES } from './defaults.js?v=20261128230432';
+import { firebaseConfig, firebaseListo, FIREBASE_SDK, APP_CHECK_SITE_KEY } from './firebase-config.js?v=20261128230432';
 
 const params = new URLSearchParams(location.search);
 export const DEMO_EXPLICITO = params.get('demo') === '1';
@@ -16,7 +16,11 @@ const leerJSON = (clave) => {
 const guardarJSON = (clave, valor) => {
   try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* cuota o modo privado */ }
 };
-const mezclar = (d) => ({ ...EVENTO_DEFECTO, ...(d || {}) });
+const mezclar = (d) => {
+  const e = { ...EVENTO_DEFECTO, ...(d || {}) };
+  for (const { campo, antes } of AJUSTES) if ((e[campo] ?? '') === antes) e[campo] = EVENTO_DEFECTO[campo];
+  return e;
+};
 
 let _fb = null;
 /** Carga perezosa del SDK modular de Firebase por CDN. */
@@ -106,7 +110,7 @@ function prepararDemo() {
       for (const col of Object.keys(oyentesDemo)) if (e.key === claveDemo(col)) emitirDemo(col);
     });
     if (!DEMO_EXPLICITO || /admin.html$/.test(location.pathname)) return;
-    const demo = await import('./demo.js?v=20261128225743');
+    const demo = await import('./demo.js?v=20261128230432');
     if (localStorage.getItem(claveDemo('confirmaciones')) === null) {
       const { confirmaciones, velas } = demo.sembrar();
       guardarJSON(claveDemo('confirmaciones'), confirmaciones);
