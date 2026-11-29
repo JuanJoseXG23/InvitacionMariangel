@@ -1,5 +1,5 @@
-import { $, reduceMovimiento } from './util.js?v=20261111190218';
-import { desbloquearAudio, repique } from './audio.js?v=20261111190218';
+import { $, reduceMovimiento } from './util.js?v=20261128225313';
+import { desbloquearAudio, repique, toque } from './audio.js?v=20261128225313';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}) => {
@@ -90,32 +90,228 @@ function construirTrigal(svg) {
  * (con <use> y transform-box), y las campanas "salían volando".
  */
 function prepararCampanas(svg) {
-  const NS = 'http://www.w3.org/2000/svg';
   return [...svg.querySelectorAll('.campana')].map((g, i) => {
     const u = g.querySelector('use');
     const cx = +u.getAttribute('x') + +u.getAttribute('width') / 2;
     const cy = +u.getAttribute('y');
-    const a = document.createElementNS(NS, 'animateTransform');
-    a.setAttribute('attributeName', 'transform');
-    a.setAttribute('type', 'rotate');
-    a.setAttribute('values', `0 ${cx} ${cy}; 8 ${cx} ${cy}; 0 ${cx} ${cy}; -8 ${cx} ${cy}; 0 ${cx} ${cy}`);
-    a.setAttribute('dur', '1.1s');
-    a.setAttribute('repeatCount', '4');
-    a.setAttribute('begin', 'indefinite');
-    a.setAttribute('fill', 'remove');
-    g.appendChild(a);
-    return { a, retraso: (i % 2) * 280 };
+    const anim = (grados, dur, veces) => {
+      const a = el('animateTransform', {
+        attributeName: 'transform', type: 'rotate',
+        values: `0 ${cx} ${cy}; ${grados} ${cx} ${cy}; 0 ${cx} ${cy}; -${grados} ${cx} ${cy}; 0 ${cx} ${cy}`,
+        dur, repeatCount: veces, begin: 'indefinite', fill: 'remove',
+      });
+      g.appendChild(a);
+      return a;
+    };
+    return { a: anim(8, '1.1s', 4), corto: anim(11, '0.8s', 2), retraso: (i % 2) * 280 };
+  });
+}
+const tocar = (anim) => { try { anim.beginElement(); } catch { /* sin SMIL */ } };
+
+/** Pináculos y cruces brotan uno a uno; los campanarios responden al toque. */
+function prepararFachada(svg, campanas) {
+  const piezas = [...svg.querySelectorAll('use')].filter((u) => (u.getAttribute('href') || '').includes('pinaculo'));
+  piezas
+    .sort((a, b) => +b.getAttribute('y') - +a.getAttribute('y'))
+    .forEach((u, i) => { u.classList.add('brota'); u.style.setProperty('--bd', `${(1.75 + i * 0.07).toFixed(2)}s`); });
+
+  // Zonas sensibles: torre (campanas 0 y 1) y espadaña (2 y 3). Cada una con su nota.
+  const zonas = [
+    { x: 24, y: 440, w: 88, h: 82, cuales: [0, 1], nota: 392.0 },
+    { x: 218, y: 432, w: 144, h: 56, cuales: [2, 3], nota: 523.25 },
+  ];
+  for (const z of zonas) {
+    const r = el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, fill: 'transparent', class: 'zona-campanas' });
+    r.addEventListener('click', () => {
+      desbloquearAudio();
+      toque(z.nota);
+      z.cuales.forEach((i, k) => campanas[i] && setTimeout(() => tocar(campanas[i].corto), k * 160));
+      document.dispatchEvent(new CustomEvent('campanas'));
+    });
+    svg.appendChild(r);
+  }
+}
+
+/** Palomas en HTML (el vuelo va por CSS) con aleteo SMIL, que Safari sí respeta. */
+function construirPalomas(cont) {
+  const ALA_A = ['M30 18 C22 6 12 2 2 4 C10 8 16 14 22 20 Z', 'M30 19 C22 27 13 32 4 31 C11 28 17 24 22 20 Z'];
+  const ALA_B = ['M30 18 C36 4 48 0 58 2 C50 8 44 14 38 20 Z', 'M30 19 C36 27 46 33 56 32 C49 28 44 24 38 20 Z'];
+  const datos = [
+    { x: '30%', y: '19%', w: 54, dx: '-60vw', dy: '16svh', fx: '-50vw', espera: 1.5, llega: 2.8, plan: 9, pdel: 0, mira: 1, aleteo: 0.62 },
+    { x: '62%', y: '15%', w: 42, dx: '55vw', dy: '-12svh', fx: '45vw', espera: 1.9, llega: 3.0, plan: 11, pdel: -4, mira: -1, aleteo: 0.7 },
+    { x: '78%', y: '27%', w: 31, dx: '40vw', dy: '20svh', fx: '60vw', espera: 2.3, llega: 2.6, plan: 8, pdel: -2, mira: -1, aleteo: 0.55 },
+  ];
+  datos.forEach((d, i) => {
+    const caja = document.createElement('div');
+    caja.className = 'paloma';
+    const st = caja.style;
+    st.setProperty('--x', d.x); st.setProperty('--y', d.y); st.setProperty('--w', `${d.w}px`);
+    st.setProperty('--dx', d.dx); st.setProperty('--dy', d.dy); st.setProperty('--fx', d.fx);
+    st.setProperty('--espera', `${d.espera}s`); st.setProperty('--llega', `${d.llega}s`);
+    st.setProperty('--plan', `${d.plan}s`); st.setProperty('--pdel', `${d.pdel}s`);
+    st.setProperty('--mira', d.mira); st.setProperty('--sale', `${(i * 0.12).toFixed(2)}s`);
+    const flota = document.createElement('div');
+    flota.className = 'paloma-flota';
+    const svg = el('svg', { viewBox: '0 0 60 34' });
+    const ala = (formas) => {
+      const p = el('path', { d: formas[0], fill: '#FFFFFF' });
+      p.appendChild(el('animate', {
+        attributeName: 'd', dur: `${d.aleteo}s`, repeatCount: 'indefinite',
+        values: `${formas[0]};${formas[1]};${formas[0]}`, calcMode: 'spline', keyTimes: '0;0.5;1',
+        keySplines: '.4 0 .6 1;.4 0 .6 1',
+      }));
+      return p;
+    };
+    svg.append(
+      ala(ALA_A), ala(ALA_B),
+      el('path', { d: 'M14 20 C22 16 34 16 42 19 C46 18 50 18 52 20 C48 21 46 23 42 24 C34 28 22 28 14 22 L6 24 L10 20 Z', fill: '#FFFFFF' }),
+      el('circle', { cx: 47, cy: 20, r: 0.9, fill: '#7A6A58' }),
+    );
+    flota.appendChild(svg);
+    caja.appendChild(flota);
+    cont.appendChild(caja);
   });
 }
 
-export function iniciarPortada({ alEntrar }) {
+/**
+ * Polvo de luz: motas que flotan sobre el trigal y, al abrir las puertas,
+ * una ráfaga dorada que sale del templo hacia quien entra.
+ */
+function iniciarPolvo(canvas, portada, espera = 0) {
+  const nada = { rafaga() {}, parar() {} };
+  if (!canvas || reduceMovimiento()) return nada;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return nada;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, raf = 0, vivo = true;
+
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 32;
+  const sc = sprite.getContext('2d');
+  const rg = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+  rg.addColorStop(0, 'rgba(255,250,228,1)');
+  rg.addColorStop(0.35, 'rgba(255,226,150,.75)');
+  rg.addColorStop(1, 'rgba(255,214,140,0)');
+  sc.fillStyle = rg;
+  sc.fillRect(0, 0, 32, 32);
+
+  const medir = () => {
+    W = portada.clientWidth; H = portada.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  medir();
+  window.addEventListener('resize', medir);
+
+  const motas = [];
+  const nuevaMota = (inicio) => ({
+    x: Math.random() * W, y: inicio ? H * (0.45 + Math.random() * 0.55) : H + 8,
+    r: 1.6 + Math.random() * 3.6, v: 5 + Math.random() * 13, fase: Math.random() * 6.28,
+    amp: 6 + Math.random() * 16, a: 0.25 + Math.random() * 0.55, techo: H * (0.25 + Math.random() * 0.3),
+  });
+  const N = W < 600 ? 22 : 36;
+  for (let i = 0; i < N; i++) motas.push(nuevaMota(true));
+
+  const chispas = [];
+  let emisor = null; // { x, y, hasta }
+
+  let previo = performance.now();
+  const inicio = previo;
+  const cuadro = (t) => {
+    if (!vivo) return;
+    const dt = Math.min((t - previo) / 1000, 0.05);
+    previo = t;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    const entrada = Math.min(1, Math.max(0, (t - inicio - 1400 - espera) / 1800)); // aparecen con el amanecer
+
+    for (const p of motas) {
+      p.y -= p.v * dt;
+      p.fase += dt * 0.8;
+      if (p.y < p.techo) Object.assign(p, nuevaMota(false));
+      const desvanece = Math.min(1, (p.y - p.techo) / 60);
+      ctx.globalAlpha = p.a * entrada * desvanece * (0.6 + 0.4 * Math.sin(p.fase * 1.7));
+      const x = p.x + Math.sin(p.fase) * p.amp;
+      ctx.drawImage(sprite, x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    }
+
+    if (emisor && t < emisor.hasta && chispas.length < 240) {
+      const cuantas = Math.round(110 * dt);
+      for (let i = 0; i < cuantas; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+        const vel = 30 + Math.random() * 110;
+        chispas.push({
+          x: emisor.x + (Math.random() - 0.5) * emisor.ancho, y: emisor.y - Math.random() * emisor.alto,
+          vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 10,
+          r: 1.2 + Math.random() * 2.6, vida: 0, dura: 1.1 + Math.random() * 1.1, giro: (Math.random() - 0.5) * 2,
+        });
+      }
+    }
+    for (let i = chispas.length - 1; i >= 0; i--) {
+      const c = chispas[i];
+      c.vida += dt;
+      if (c.vida >= c.dura) { chispas.splice(i, 1); continue; }
+      const k = c.vida / c.dura;
+      // Aceleran y crecen: vienen hacia quien mira.
+      const empuje = 1 + 2.4 * dt;
+      c.vx = c.vx * empuje + c.giro * 14 * dt; c.vy *= empuje;
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      const r = c.r * (1 + k * 3.2);
+      ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.9;
+      ctx.drawImage(sprite, c.x - r, c.y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(cuadro);
+  };
+  raf = requestAnimationFrame(cuadro);
+
+  return {
+    rafaga(rect, ms) {
+      emisor = { x: rect.left + rect.width / 2, y: rect.bottom, ancho: rect.width * 0.7, alto: rect.height * 0.8, hasta: performance.now() + ms };
+    },
+    parar() { vivo = false; cancelAnimationFrame(raf); window.removeEventListener('resize', medir); },
+  };
+}
+
+/** Coloca la hostia de la transición justo sobre el centro del vitral. */
+function ubicarHostia(portada) {
+  const zona = document.querySelector('.roseton-zona');
+  if (!zona) return;
+  const r = zona.getBoundingClientRect();
+  if (!r.width) return;
+  const d = portada.querySelector('.destello');
+  d.style.setProperty('--hx', `${(r.left + r.width / 2).toFixed(1)}px`);
+  d.style.setProperty('--hy', `${(r.top + r.height / 2).toFixed(1)}px`);
+  d.style.setProperty('--hw', `${(r.width * 0.62).toFixed(1)}px`);
+}
+
+export function iniciarPortada({ alEntrar, alAsomar }) {
   const portada = $('#portada');
   const main = $('#contenido');
+  const fachadaSvg = $('.fachada-svg', portada);
   construirTrigal($('.trigal', portada));
-  const campanas = prepararCampanas($('.fachada-svg', portada));
+  const campanas = prepararCampanas(fachadaSvg);
+  // Los adornos nunca deben impedir entrar: si algo falla, la portada sigue funcionando.
+  let polvo = { rafaga() {}, parar() {} };
+  // Si está la marca de inicio encima, el amanecer espera a que se retire.
+  const conMarca = !!document.querySelector('.marca') && !document.documentElement.classList.contains('sin-intro') && !reduceMovimiento();
+  const espera = conMarca ? 1150 : 0;
+  if (espera) {
+    portada.classList.add('en-espera');
+    setTimeout(() => portada.classList.remove('en-espera'), espera);
+  }
+  try {
+    prepararFachada(fachadaSvg, campanas);
+    construirPalomas($('.palomas', portada));
+    polvo = iniciarPolvo($('.portada-polvo', portada), portada, espera);
+  } catch (e) { console.warn('Adornos de la portada:', e); }
 
   const saltar = new URLSearchParams(location.search).get('saltar') === '1';
+  let terminado = false;
   const terminar = () => {
+    if (terminado) return;
+    terminado = true;
+    polvo.parar();
     portada.remove();
     document.body.classList.remove('portada-activa');
     main.inert = false;
@@ -123,7 +319,7 @@ export function iniciarPortada({ alEntrar }) {
     alEntrar?.();
   };
 
-  if (saltar) { terminar(); return; }
+  if (saltar) { portada.classList.remove('en-espera'); terminar(); return; }
   // Vista de depuración: ?vista=puertas deja las puertas abiertas y quietas.
   if (new URLSearchParams(location.search).get('vista') === 'puertas') {
     document.head.insertAdjacentHTML('beforeend', '<style>.portada.abierta .puerta-izq{transform:rotateY(78deg)!important}.portada.abierta .puerta-der{transform:rotateY(-78deg)!important}</style>');
@@ -131,9 +327,15 @@ export function iniciarPortada({ alEntrar }) {
     return;
   }
 
+  // Un saludo silencioso de las campanas cuando el templo termina de levantarse.
+  if (!reduceMovimiento()) {
+    setTimeout(() => { if (!portada.classList.contains('abierta')) campanas.forEach(({ corto, retraso }) => setTimeout(() => tocar(corto), retraso)); }, 2700 + espera);
+  }
+
   const btn = $('.btn-entrar', portada);
   btn.addEventListener('click', () => {
     btn.disabled = true;
+    portada.classList.remove('en-espera');
     desbloquearAudio();
     repique();
     document.dispatchEvent(new CustomEvent('campanas'));
@@ -145,9 +347,13 @@ export function iniciarPortada({ alEntrar }) {
     }
 
     portada.classList.add('tanendo');
-    campanas.forEach(({ a, retraso }) => setTimeout(() => { try { a.beginElement(); } catch { /* sin SMIL */ } }, retraso));
+    campanas.forEach(({ a, retraso }) => setTimeout(() => tocar(a), retraso));
     requestAnimationFrame(() => {
       portada.classList.add('abierta');
+      try {
+        ubicarHostia(portada);
+        setTimeout(() => polvo.rafaga($('.puertas', portada).getBoundingClientRect(), 1900), 700);
+      } catch { /* adorno */ }
       setTimeout(() => portada.classList.add('entrando'), 250);
       setTimeout(() => {
         // El contenido ya se ve debajo mientras la portada se desvanece.
@@ -155,8 +361,9 @@ export function iniciarPortada({ alEntrar }) {
         main.inert = false;
         main.removeAttribute('inert');
         portada.classList.add('saliendo');
-      }, 2600);
-      setTimeout(terminar, 3700);
+        alAsomar?.();
+      }, 3500);
+      setTimeout(terminar, 4650);
     });
   }, { once: true });
 }

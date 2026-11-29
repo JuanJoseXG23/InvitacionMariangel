@@ -1,16 +1,16 @@
-import { $, $$, fechaLarga, fechaCorta, horaBonita, enlaceMaps, capitalizar } from './util.js?v=20261111190218';
-import { escucharEvento, escucharColeccion, obtenerUid, DEMO_EXPLICITO, reiniciarDemo } from './data.js?v=20261111190218';
-import { construirSprite } from './avatares.js?v=20261111190218';
-import { iniciarBancas, actualizarBancas, setMiUid } from './bancas.js?v=20261111190218';
-import { iniciarRSVP, actualizarRSVP } from './rsvp.js?v=20261111190218';
-import { iniciarVelas, actualizarVelas, actualizarMensajes, setMiUidVelas, setNombreVela } from './velas.js?v=20261111190218';
-import { alCambiarSonido, setSilenciado, estaSilenciado } from './audio.js?v=20261111190218';
-import { iniciarPortada } from './portada.js?v=20261111190218';
-import { iniciarAltar, ponerFoto } from './altar.js?v=20261111190218';
-import { iniciarCuenta } from './cuenta.js?v=20261111190218';
-import { descargarICS } from './ics.js?v=20261111190218';
-import { iniciarFiesta } from './fiesta.js?v=20261111190218';
-import { iniciarMarca } from './marca.js?v=20261111190218';
+import { $, $$, fechaLarga, fechaCorta, horaBonita, enlaceMaps, capitalizar } from './util.js?v=20261128225313';
+import { escucharEvento, escucharColeccion, obtenerUid, DEMO_EXPLICITO, reiniciarDemo } from './data.js?v=20261128225313';
+import { construirSprite } from './avatares.js?v=20261128225313';
+import { iniciarBancas, actualizarBancas, setMiUid } from './bancas.js?v=20261128225313';
+import { iniciarRSVP, actualizarRSVP } from './rsvp.js?v=20261128225313';
+import { iniciarVelas, actualizarVelas, actualizarMensajes, setMiUidVelas, setNombreVela } from './velas.js?v=20261128225313';
+import { alCambiarSonido, setSilenciado, estaSilenciado } from './audio.js?v=20261128225313';
+import { iniciarPortada } from './portada.js?v=20261128225313';
+import { iniciarAltar, ponerFoto } from './altar.js?v=20261128225313';
+import { iniciarCuenta } from './cuenta.js?v=20261128225313';
+import { descargarICS } from './ics.js?v=20261128225313';
+import { iniciarFiesta } from './fiesta.js?v=20261128225313';
+import { iniciarMarca } from './marca.js?v=20261128225313';
 
 let evento = null;
 
@@ -165,6 +165,8 @@ escucharEvento(render);
 $$('[data-ics]').forEach((b) => b.addEventListener('click', () => alAgregarCalendario(b.dataset.ics)));
 
 iniciarPortada({
+  // La portada empieza a desvanecerse: el vitral florece justo debajo de la hostia.
+  alAsomar: () => { window.scrollTo(0, 0); document.body.classList.add('recien-entrado'); },
   alEntrar: () => {
     window.scrollTo(0, 0);
     iniciarRevelado();

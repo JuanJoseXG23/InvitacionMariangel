@@ -1,4 +1,4 @@
-import { $, fechaColombia } from './util.js?v=20261111190218';
+import { $, fechaColombia } from './util.js?v=20261128225313';
 
 let objetivo = null;
 let timer = 0;
