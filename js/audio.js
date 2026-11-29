@@ -120,3 +120,9 @@ export function campanitas() {
   const t0 = ctx.currentTime + 0.03;
   [1046.5, 1318.5, 1568.0, 2093.0].forEach((f, i) => golpe(f, t0 + i * 0.13, 0.55, 0.6));
 }
+
+/** Un solo toque de campana (al tocar un campanario de la portada). */
+export function toque(frecuencia = 523.25, volumen = 0.8) {
+  if (!listo()) return;
+  golpe(frecuencia, ctx.currentTime + 0.02, volumen, 0.8);
+}
