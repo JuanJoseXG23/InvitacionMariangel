@@ -1,9 +1,18 @@
 // Lista privada (solo lectura) de quienes han confirmado. Se actualiza en vivo.
-import { escucharColeccion } from './data.js?v=20261208162541';
+import { escucharColeccion } from './data.js?v=20261208171034';
 
 const L = (k) => document.querySelector(`[data-l="${k}"]`);
 const fecha = (ms) => (ms ? new Date(ms).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' }) : '');
 const sinTildes = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * Personas reales de una confirmación: hay quien escribe varios nombres en un solo
+ * campo ("Ana, Luis y Sara"). Cada nombre separado por coma, "y", "e" o "&" cuenta.
+ */
+function contar(c) {
+  const nombres = (c.nombre || '').split(/\s*(?:,|;|&|\+|\s[yYeE]\s)\s*/).filter((n) => n.trim().length > 1);
+  return (c.personas || 1) + Math.max(0, nombres.length - 1);
+}
 
 let todos = [];
 let cargado = false;
@@ -16,7 +25,7 @@ function crear(tag, clase, texto) {
 }
 
 function pintar() {
-  const personas = todos.reduce((s, c) => s + (c.personas || 1), 0);
+  const personas = todos.reduce((s, c) => s + contar(c), 0);
   L('personas').textContent = cargado ? personas : '–';
   L('confirmaciones').textContent = cargado ? todos.length : '–';
 
@@ -38,7 +47,7 @@ function pintar() {
     if (partes.length) cuerpo.append(crear('p', 'con', `Con: ${partes.join(', ')}`));
     if (c.mensaje) cuerpo.append(crear('p', 'msj', `“${c.mensaje}”`));
     cuerpo.append(crear('p', 'fecha', fecha(c.creadoEn)));
-    const p = c.personas || 1;
+    const p = contar(c);
     li.append(crear('span', 'n', n), cuerpo, crear('span', 'cuantos', `${p} ${p > 1 ? 'personas' : 'persona'}`));
     ol.append(li);
   }
@@ -50,10 +59,10 @@ escucharColeccion('confirmaciones', (lista) => { todos = lista; cargado = true; 
 L('buscar').addEventListener('input', pintar);
 
 L('copiar').addEventListener('click', async () => {
-  const personas = todos.reduce((s, c) => s + (c.personas || 1), 0);
+  const personas = todos.reduce((s, c) => s + contar(c), 0);
   const lineas = todos.map((c, i) => {
     const acomp = (c.acompanantes || []).filter(Boolean);
-    return `${i + 1}. ${c.nombre} (${c.personas || 1})${acomp.length ? ` — con ${acomp.join(', ')}` : ''}`;
+    return `${i + 1}. ${c.nombre} (${contar(c)})${acomp.length ? ` — con ${acomp.join(', ')}` : ''}`;
   });
   const texto = `Confirmados Primera Comunión: ${todos.length} confirmaciones, ${personas} personas\n\n${lineas.join('\n')}`;
   const btn = L('copiar');

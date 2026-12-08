@@ -1,5 +1,5 @@
-import { $, reduceMovimiento } from './util.js?v=20261208162541';
-import { svgPersonaje } from './avatares.js?v=20261208162541';
+import { $, reduceMovimiento } from './util.js?v=20261208171034';
+import { svgPersonaje } from './avatares.js?v=20261208171034';
 
 // La nave se ve desde la entrada: el altar al fondo (arriba) y las bancas
 // acercándose hacia quien mira (abajo, más grandes). Los primeros en confirmar
