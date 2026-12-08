@@ -1,6 +1,6 @@
-import { $, reduceMovimiento } from './util.js?v=20261128230432';
-import { encenderVela } from './data.js?v=20261128230432';
-import { campanitas } from './audio.js?v=20261128230432';
+import { $, reduceMovimiento } from './util.js?v=20261208162541';
+import { encenderVela } from './data.js?v=20261208162541';
+import { campanitas } from './audio.js?v=20261208162541';
 
 const MAX_MURO = 120; // velas dibujadas; el resto se resume en "+N"
 const q = (k) => $(`[data-vela="${k}"]`);

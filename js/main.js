@@ -1,16 +1,16 @@
-import { $, $$, fechaLarga, fechaCorta, horaBonita, enlaceMaps, capitalizar } from './util.js?v=20261128230432';
-import { escucharEvento, escucharColeccion, obtenerUid, DEMO_EXPLICITO, reiniciarDemo } from './data.js?v=20261128230432';
-import { construirSprite } from './avatares.js?v=20261128230432';
-import { iniciarBancas, actualizarBancas, setMiUid } from './bancas.js?v=20261128230432';
-import { iniciarRSVP, actualizarRSVP } from './rsvp.js?v=20261128230432';
-import { iniciarVelas, actualizarVelas, actualizarMensajes, setMiUidVelas, setNombreVela } from './velas.js?v=20261128230432';
-import { alCambiarSonido, setSilenciado, estaSilenciado } from './audio.js?v=20261128230432';
-import { iniciarPortada } from './portada.js?v=20261128230432';
-import { iniciarAltar, ponerFoto } from './altar.js?v=20261128230432';
-import { iniciarCuenta } from './cuenta.js?v=20261128230432';
-import { descargarICS } from './ics.js?v=20261128230432';
-import { iniciarFiesta } from './fiesta.js?v=20261128230432';
-import { iniciarMarca } from './marca.js?v=20261128230432';
+import { $, $$, fechaLarga, fechaCorta, horaBonita, enlaceMaps, capitalizar } from './util.js?v=20261208162541';
+import { escucharEvento, escucharColeccion, obtenerUid, DEMO_EXPLICITO, reiniciarDemo } from './data.js?v=20261208162541';
+import { construirSprite } from './avatares.js?v=20261208162541';
+import { iniciarBancas, actualizarBancas, setMiUid } from './bancas.js?v=20261208162541';
+import { iniciarRSVP, actualizarRSVP } from './rsvp.js?v=20261208162541';
+import { iniciarVelas, actualizarVelas, actualizarMensajes, setMiUidVelas, setNombreVela } from './velas.js?v=20261208162541';
+import { alCambiarSonido, setSilenciado, estaSilenciado } from './audio.js?v=20261208162541';
+import { iniciarPortada } from './portada.js?v=20261208162541';
+import { iniciarAltar, ponerFoto } from './altar.js?v=20261208162541';
+import { iniciarCuenta } from './cuenta.js?v=20261208162541';
+import { descargarICS } from './ics.js?v=20261208162541';
+import { iniciarFiesta } from './fiesta.js?v=20261208162541';
+import { iniciarMarca } from './marca.js?v=20261208162541';
 
 let evento = null;
 

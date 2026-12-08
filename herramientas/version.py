@@ -16,7 +16,7 @@ patron_html = re.compile(r'((?:css|js)/[\w-]+\.(?:css|js))(?:\?v=\w+)?')
 # Imports en JS: './modulo.js' (estático o dinámico), con o sin ?v=
 patron_js = re.compile(r"""(['"]\./[\w-]+\.js)(?:\?v=\w+)?(['"])""")
 
-for nombre in ('index.html', 'admin.html'):
+for nombre in ('index.html', 'admin.html', 'lista-7k3m9q.html'):
     p = RAIZ / nombre
     s = p.read_text(encoding='utf-8')
     p.write_text(patron_html.sub(lambda m: f'{m.group(1)}?v={V}', s), encoding='utf-8')
