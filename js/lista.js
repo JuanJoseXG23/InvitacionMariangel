@@ -1,5 +1,5 @@
 // Lista privada (solo lectura) de quienes han confirmado. Se actualiza en vivo.
-import { escucharColeccion } from './data.js?v=20261208171034';
+import { escucharColeccion } from './data.js?v=20261208171048';
 
 const L = (k) => document.querySelector(`[data-l="${k}"]`);
 const fecha = (ms) => (ms ? new Date(ms).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' }) : '');
@@ -11,7 +11,9 @@ const sinTildes = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
  */
 function contar(c) {
   const nombres = (c.nombre || '').split(/\s*(?:,|;|&|\+|\s[yYeE]\s)\s*/).filter((n) => n.trim().length > 1);
-  return (c.personas || 1) + Math.max(0, nombres.length - 1);
+  // Si además marcó acompañantes, no se cuentan dos veces: gana el número mayor.
+  const nombrados = Math.max(1, nombres.length) + (c.acompanantes || []).filter(Boolean).length;
+  return Math.max(c.personas || 1, nombrados);
 }
 
 let todos = [];
