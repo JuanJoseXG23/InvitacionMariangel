@@ -1,4 +1,4 @@
-import { ZONA_HORARIA, OFFSET_COLOMBIA } from './defaults.js?v=20261208171048';
+import { ZONA_HORARIA, OFFSET_COLOMBIA } from './defaults.js?v=20261208171712';
 
 export const $ = (sel, raiz = document) => raiz.querySelector(sel);
 export const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];

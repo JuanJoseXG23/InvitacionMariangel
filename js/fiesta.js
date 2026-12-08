@@ -1,4 +1,4 @@
-import { $, reduceMovimiento } from './util.js?v=20261208171048';
+import { $, reduceMovimiento } from './util.js?v=20261208171712';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, padre) => {

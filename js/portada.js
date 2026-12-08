@@ -1,5 +1,5 @@
-import { $, reduceMovimiento } from './util.js?v=20261208171048';
-import { desbloquearAudio, repique, toque } from './audio.js?v=20261208171048';
+import { $, reduceMovimiento } from './util.js?v=20261208171712';
+import { desbloquearAudio, repique, toque } from './audio.js?v=20261208171712';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}) => {

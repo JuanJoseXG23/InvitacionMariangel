@@ -1,10 +1,10 @@
-import { $, $$, fechaLarga, fechaCorta, horaBonita } from './util.js?v=20261208171048';
-import { EVENTO_DEFECTO } from './defaults.js?v=20261208171048';
+import { $, $$, fechaLarga, fechaCorta, horaBonita } from './util.js?v=20261208171712';
+import { EVENTO_DEFECTO } from './defaults.js?v=20261208171712';
 import {
   MODO_DEMO, escucharSesionAdmin, entrarAdmin, salirAdmin, leerEvento, guardarEvento,
   escucharColeccion, borrarDocumento, quitarMensaje,
-} from './data.js?v=20261208171048';
-import { construirSprite, svgPersonaje } from './avatares.js?v=20261208171048';
+} from './data.js?v=20261208171712';
+import { construirSprite, svgPersonaje } from './avatares.js?v=20261208171712';
 
 const A = (k) => $(`[data-adm="${k}"]`);
 

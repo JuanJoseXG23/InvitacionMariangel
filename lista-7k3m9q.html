@@ -30,13 +30,14 @@
       background: linear-gradient(#F6E3AE, #E2BE72 55%, #C89A4B); cursor: pointer; white-space: nowrap; }
     .estado { margin: 0 4px 10px; font-size: .82rem; color: var(--suave); min-height: 1.2em; }
     ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
+    li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
     .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--marfil); color: var(--oro-texto); font: 600 .84rem/1 Figtree, sans-serif; }
     .nombre { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
     .con, .msj, .fecha { margin: 2px 0 0; font-size: .86rem; color: var(--suave); overflow-wrap: anywhere; }
     .msj { font-style: italic; }
     .fecha { font-size: .76rem; }
     .cuantos { align-self: center; padding: 5px 10px; border-radius: 999px; background: #F3E6C8; color: #5E4514; font: 600 .82rem/1 Figtree, sans-serif; white-space: nowrap; }
+    li.anonimo .nombre { font-weight: 500; color: var(--suave); }
     .vacio { text-align: center; color: var(--suave); padding: 34px 10px; }
   </style>
 </head>
@@ -55,6 +56,6 @@
     <p class="estado" data-l="estado" role="status">Cargando…</p>
     <ol data-l="lista"></ol>
   </main>
-  <script type="module" src="js/lista.js?v=20261208171048"></script>
+  <script type="module" src="js/lista.js?v=20261208171712"></script>
 </body>
 </html>
